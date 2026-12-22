@@ -8,21 +8,21 @@ The United States recorded the highest infection rate and death toll of the thre
 
 ## Data and method
 
-Source: Our World in Data (GitHub snapshot, data to 14 August 2024). The main queries were reproduced in Python (pandas) on this public snapshot, not on the author’s database, so ranks may differ from another extract. Aggregate rows without a continent are excluded.
+Source: Our World in Data, project workbooks (1 January 2020 to 30 August 2026). Figures were recalculated in Python (pandas) from the project’s two workbooks. Vaccination data ends earlier: Nigeria November 2023, United States May 2023 (boosters September 2022), India August 2024. Aggregate rows without a continent are excluded.
 
 ## Country comparison
 
 | Measure | Nigeria | India | United States |
 |---|---:|---:|---:|
-| Population (millions) | 218.5 | 1,417.2 | 338.3 |
-| Recorded cases | 267,188 | 45,041,748 | 103,436,829 |
-| Cases, % of population | 0.12 | 3.18 | 30.58 |
-| Reported deaths | 3,155 | 533,623 | 1,193,165 |
-| Deaths per million | 14 | 377 | 3,527 |
-| Deaths, % of cases | 1.18 | 1.18 | 1.15 |
-| Fully vaccinated, % | 37.2 | 67.2 | 69.5 |
-| Boosters per 100 | 7.7 | 16.1 | 40.1 |
-| GDP per capita | 5,338 | 6,427 | 54,225 |
+| Population (millions) | 223.2 | 1,425.4 | 341.5 |
+| Recorded cases | 267,237 | 45,056,221 | 103,436,829 |
+| Cases, % of population | 0.12 | 3.16 | 30.29 |
+| Reported deaths | 3,155 | 533,849 | 1,239,049 |
+| Deaths per million | 14 | 375 | 3,628 |
+| Deaths, % of cases | 1.18 | 1.18 | 1.20 |
+| Fully vaccinated, % | 36.4 | 66.8 | 67.5 |
+| Boosters per 100 | 7.5 | 16.0 | 39.0 |
+| Peak GDP per capita | 8,145 | 10,039 | 76,931 |
 
 ## Continents
 
@@ -30,20 +30,20 @@ Totals are the sum of each country’s latest total.
 
 | Continent | Deaths | Per million |
 |---|---:|---:|
-| Europe | 2,102,483 | 2,581 |
-| North America | 1,671,178 | 2,784 |
-| Asia | 1,637,249 | 347 |
-| South America | 1,355,939 | 3,104 |
-| Africa | 259,118 | 182 |
-| Oceania | 32,918 | 731 |
+| Europe | 2,111,788 | 2,822 |
+| North America | 1,717,813 | 2,842 |
+| Asia | 1,637,916 | 345 |
+| South America | 1,358,335 | 3,155 |
+| Africa | 258,290 | 179 |
+| Oceania | 33,173 | 736 |
 
 ## GDP and vaccination
 
-Across 189 countries with both values, Pearson r = 0.57 and Spearman rho = 0.60. This supports a moderate association, not the claim that high GDP equals high vaccination. India reached nearly US coverage with about one ninth of its GDP per capita.
+Across 193 countries with both values, Pearson r = 0.49 and Spearman rho = 0.56. This supports a moderate association, not the claim that high GDP equals high vaccination. India reached nearly US coverage with about one eighth of its GDP per capita.
 
 ## Query corrections
 
-**Continent deaths.** `MAX(total_deaths)` grouped by continent returns only the largest country in each (Africa gives South Africa’s 102,595, not 259,118). Sum per country first:
+**Continent deaths.** `MAX(total_deaths)` grouped by continent returns only the largest country in each (Africa gives South Africa’s 102,595, not 258,290). Sum per country first:
 
 ```sql
 SELECT continent, SUM(d) AS deaths
@@ -65,6 +65,6 @@ GROUP BY country
 ORDER BY per_million DESC;
 ```
 
-**Rolling vaccinations.** Summing `new_vaccinations` counts doses, not people, so it can pass 100%. It also misses gaps: for Nigeria the daily values add to about 1.4 doses per 100 people, while `total_vaccinations` reaches 60.9. Use `people_fully_vaccinated` for coverage.
+**Rolling vaccinations.** Summing `new_vaccinations` counts doses, not people, so it can pass 100%. It also misses gaps: for Nigeria the daily values add to about 1.4 doses per 100 people, while `total_vaccinations` reaches 59.6. Use `people_fully_vaccinated` for coverage.
 
 **Booster changes.** `LAG` over non-null rows can span several days, so label the result as change since the previous report.
